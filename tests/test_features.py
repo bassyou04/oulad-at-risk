@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.features import (KEY, build_feature_table, check_no_future_information,  # noqa: E402
+from src.oulad_risk.features import (KEY, build_feature_table, check_no_future_information,  # noqa: E402
                           validate_feature_table, prediction_point_summary)
 
 P = 28

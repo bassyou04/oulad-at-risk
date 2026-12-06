@@ -10,7 +10,7 @@ Every feature is computed using ONLY information available on or before PREDICTI
 
 Typical use
 -----------
->>> from src.features import load_raw, build_feature_table, validate_feature_table
+>>> from src.oulad_risk.features import load_raw, build_feature_table, validate_feature_table
 >>> raw = load_raw("data/raw")
 >>> table, groups, log = build_feature_table(raw, prediction_day=28)
 >>> validate_feature_table(table, groups, prediction_day=28, expected_rows=log["n_enrollments_kept"])
@@ -61,9 +61,20 @@ def load_raw(raw_dir: str | Path) -> dict[str, pd.DataFrame]:
     if missing:
         raise FileNotFoundError(f"Missing files in {raw_dir}: {missing}")
     raw = {name: pd.read_csv(raw_dir / fname) for name, fname in CSV_FILES.items()}
+
+    numeric_columns = {
+        "student_registration": ["date_registration", "date_unregistration"],
+        "student_vle": ["date", "sum_click"],
+        "student_assessment": ["date_submitted", "is_banked", "score"],
+        "assessments": ["date", "weight"],
+    }
+    for name, columns in numeric_columns.items():
+        for column in columns:
+            raw[name][column] = pd.to_numeric(raw[name][column], errors="coerce")
+
     # studentVle is large: use compact dtypes
     v = raw["student_vle"]
-    v["sum_click"] = v["sum_click"].astype("int32")
+    v["sum_click"] = v["sum_click"].fillna(0).astype("int32")
     return raw
 
 
