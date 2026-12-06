@@ -1,34 +1,32 @@
-# Join diagram
+# Join diagram — OULAD feature engineering (prediction day = 28)
 
-Aggregation level of the final table: **one row per enrollment**
-`(id_student, code_module, code_presentation)`. Prediction day `D = 28`.
+Final grain: **one row per enrollment** = `id_student + code_module + code_presentation`.
+Every raw table is aggregated to this grain BEFORE it is joined, so rows are never multiplied.
 
 ```mermaid
-flowchart LR
-    REG["studentRegistration<br/>key: enrollment<br/>filter: registered ≤ D<br/>and not unregistered ≤ D"]
-    INFO["studentInfo<br/>key: enrollment<br/>profile + final_result → at_risk"]
-    SVLE["studentVle<br/>grain: enrollment × site × day<br/>filter: date ≤ D"]
-    VLE["vle<br/>key: id_site"]
-    SA["studentAssessment<br/>grain: student × assessment<br/>filter: date_submitted ≤ D"]
-    AS["assessments<br/>key: id_assessment<br/>(module, presentation, deadline)<br/>Exams excluded"]
+flowchart TD
+    SI["studentInfo.csv<br/>grain: enrollment<br/>profile + final_result"] -->|"map final_result → at_risk<br/>(Fail/Withdrawn=1, Pass/Distinction=0)"| BASE
+    SR["studentRegistration.csv<br/>grain: enrollment<br/>date_registration, date_unregistration"] -->|"KEY, one-to-one"| BASE
+    BASE["BASE enrollments<br/>filter: registered ≤ P AND not unregistered ≤ P<br/>grain: enrollment"]
 
-    SVLE -- "id_site (left)" --> VLEAGG
-    VLE --> VLEAGG["VLE aggregates<br/>GROUP BY enrollment"]
-    SA -- "id_assessment (inner)" --> ASAGG
-    AS --> ASAGG["Submission aggregates<br/>GROUP BY enrollment"]
-    AS --> DUE["Assessments due ≤ D<br/>GROUP BY module, presentation"]
+    VLE["studentVle.csv<br/>grain: student × site × day"] -->|"filter date ≤ P<br/>groupby KEY"| VAGG["VLE aggregate<br/>1 row / enrollment"]
 
-    REG -- "enrollment key (inner, 1:1)" --> T[(Classification table<br/>1 row / enrollment)]
-    INFO -- "enrollment key (inner, 1:1)" --> T
-    VLEAGG -- "enrollment key (left, 1:1)<br/>missing → 0" --> T
-    ASAGG -- "enrollment key (left, 1:1)<br/>missing → 0" --> T
-    DUE -- "module, presentation (left)" --> T
+    SA["studentAssessment.csv<br/>grain: student × assessment"] -->|"join on id_assessment<br/>(many-to-one)"| SAJ["submissions + module,<br/>presentation, deadline, weight"]
+    AS["assessments.csv<br/>grain: assessment"] --> SAJ
+    AS -->|"deadline ≤ P, no exams<br/>cross with enrollments of same<br/>module + presentation"| DUE["due assessments per enrollment"]
+    SAJ -->|"filter date_submitted ≤ P"| DUE
+    DUE -->|"groupby KEY"| AAGG["Assessment aggregate<br/>1 row / enrollment"]
+
+    BASE -->|"LEFT JOIN on KEY (one-to-one)"| OUT
+    VAGG -->|"LEFT JOIN on KEY (one-to-one)<br/>no activity → zeros"| OUT
+    AAGG -->|"LEFT JOIN on KEY (one-to-one)"| OUT
+    OUT["enrollment_features_day28.csv<br/>KEY + at_risk + features"]
 ```
 
-Notes
-- `studentAssessment` has no module columns: joining it to `assessments` on
-  `id_assessment` attaches the right `code_module` / `code_presentation`.
-- Activity is filtered and aggregated **before** the final join, so the join is
-  1:1 and does not duplicate rows. `validate="one_to_one"` and a final
-  uniqueness assertion check this in `src/oulad_risk/data.py`.
-- Left joins keep enrollments with no recorded activity or submission.
+| Step | Left table (grain) | Right table (grain) | Join key | Type |
+|---|---|---|---|---|
+| 1 | studentInfo (enrollment) | studentRegistration (enrollment) | id_student, code_module, code_presentation | one-to-one |
+| 2 | studentAssessment (student×assessment) | assessments (assessment) | id_assessment | many-to-one |
+| 3 | base enrollments | due assessments (module×presentation) | code_module, code_presentation | one-to-many, then re-aggregated to enrollment |
+| 4 | base ⟕ VLE aggregate | — | KEY | one-to-one (left) |
+| 5 | base ⟕ assessment aggregate | — | KEY | one-to-one (left) |
