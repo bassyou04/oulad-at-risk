@@ -7,3 +7,5 @@ __pycache__/
 .DS_Store
 data/processed/*.csv
 data/processed/*.json
+!data/processed/splits.csv
+!data/processed/feature_sets.json

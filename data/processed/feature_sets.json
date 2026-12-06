@@ -1,0 +1,59 @@
+{
+  "A_profile": {
+    "cat": [
+      "code_module",
+      "presentation_term",
+      "gender",
+      "region",
+      "highest_education",
+      "imd_band",
+      "age_band",
+      "disability"
+    ],
+    "num": [
+      "num_of_prev_attempts",
+      "studied_credits",
+      "date_registration"
+    ]
+  },
+  "B_full": {
+    "cat": [
+      "code_module",
+      "presentation_term",
+      "gender",
+      "region",
+      "highest_education",
+      "imd_band",
+      "age_band",
+      "disability"
+    ],
+    "num": [
+      "num_of_prev_attempts",
+      "studied_credits",
+      "date_registration",
+      "total_clicks",
+      "n_vle_records",
+      "n_active_days",
+      "n_resources",
+      "avg_clicks_per_active_day",
+      "first_activity_day",
+      "last_activity_day",
+      "days_since_last_activity",
+      "clicks_pre_start",
+      "clicks_last_7d",
+      "clicks_prev_7d",
+      "click_trend",
+      "has_vle_activity",
+      "n_assessments_due",
+      "n_due_submitted",
+      "n_due_missed",
+      "submission_rate_due",
+      "weighted_submission_rate_due",
+      "n_late_submissions",
+      "mean_days_before_deadline",
+      "n_submissions_to_date",
+      "first_submission_day",
+      "n_banked_submissions"
+    ]
+  }
+}
