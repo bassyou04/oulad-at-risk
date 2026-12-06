@@ -1,0 +1,52 @@
+{
+  "bagging__A_profile": {
+    "best_params": {
+      "clf__estimator__min_samples_leaf": 10,
+      "clf__max_samples": 0.5,
+      "clf__n_estimators": 100
+    },
+    "cv_average_precision": 0.5764743843618803
+  },
+  "random_forest__A_profile": {
+    "best_params": {
+      "clf__class_weight": null,
+      "clf__max_depth": 10,
+      "clf__min_samples_leaf": 5,
+      "clf__n_estimators": 300
+    },
+    "cv_average_precision": 0.5910054983241002
+  },
+  "boosting__A_profile": {
+    "best_params": {
+      "clf__l2_regularization": 0.0,
+      "clf__learning_rate": 0.05,
+      "clf__max_leaf_nodes": 15
+    },
+    "cv_average_precision": 0.5945671185640868
+  },
+  "bagging__B_full": {
+    "best_params": {
+      "clf__estimator__min_samples_leaf": 10,
+      "clf__max_samples": 0.5,
+      "clf__n_estimators": 100
+    },
+    "cv_average_precision": 0.7274271991687927
+  },
+  "random_forest__B_full": {
+    "best_params": {
+      "clf__class_weight": null,
+      "clf__max_depth": null,
+      "clf__min_samples_leaf": 5,
+      "clf__n_estimators": 300
+    },
+    "cv_average_precision": 0.7338929608229832
+  },
+  "boosting__B_full": {
+    "best_params": {
+      "clf__l2_regularization": 1.0,
+      "clf__learning_rate": 0.1,
+      "clf__max_leaf_nodes": 15
+    },
+    "cv_average_precision": 0.7392197297573405
+  }
+}
