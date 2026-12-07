@@ -48,5 +48,49 @@
       "clf__max_leaf_nodes": 15
     },
     "cv_average_precision": 0.7392197297573405
+  },
+  "logreg__A_profile": {
+    "best_params": {
+      "C": 1,
+      "class_weight": null
+    },
+    "cv_average_precision": 0.5942
+  },
+  "knn__A_profile": {
+    "best_params": {
+      "n_neighbors": 101,
+      "weights": "uniform"
+    },
+    "cv_average_precision": 0.5727
+  },
+  "tree__A_profile": {
+    "best_params": {
+      "criterion": "gini",
+      "max_depth": 10,
+      "min_samples_leaf": 100
+    },
+    "cv_average_precision": 0.5588
+  },
+  "logreg__B_full": {
+    "best_params": {
+      "C": 1,
+      "class_weight": null
+    },
+    "cv_average_precision": 0.7372
+  },
+  "knn__B_full": {
+    "best_params": {
+      "n_neighbors": 101,
+      "weights": "distance"
+    },
+    "cv_average_precision": 0.7198
+  },
+  "tree__B_full": {
+    "best_params": {
+      "criterion": "gini",
+      "max_depth": 10,
+      "min_samples_leaf": 100
+    },
+    "cv_average_precision": 0.702
   }
 }
