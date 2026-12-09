@@ -34,7 +34,7 @@ def preprocessor(cat, num):
                           ("ohe", OneHotEncoder(handle_unknown="ignore"))]), cat),
         ("num", Pipeline([("imp", SimpleImputer(strategy="median")),
                           ("sc", StandardScaler())]), num),
-    ])
+    ], sparse_threshold=0)  # HistGradientBoosting rejects sparse input
 
 
 def model_grid():

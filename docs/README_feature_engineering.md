@@ -3,7 +3,7 @@
 ## What this contribution delivers
 | Deliverable | File |
 |---|---|
-| Feature-engineering script (all logic) | `src/features.py` |
+| Feature-engineering script (all logic) | `src/oulad_risk/features.py` |
 | Feature-engineering notebook | `notebooks/02_feature_engineering.ipynb` |
 | Enrollment-level feature table (generated) | `data/processed/enrollment_features_day28.csv` |
 | Data contract: feature groups for Experiments A/B (generated) | `data/processed/feature_groups_day28.json` |
@@ -16,7 +16,7 @@
 pip install -r requirements.txt
 # put studentInfo.csv, studentRegistration.csv, studentVle.csv, studentAssessment.csv, assessments.csv in data/raw/
 jupyter notebook notebooks/02_feature_engineering.ipynb      # or:
-python -m src.features --raw data/raw --out data/processed --day 28
+python -m src.oulad_risk.features --raw data/raw --out data/processed --day 28
 pytest tests -q
 ```
 
@@ -39,7 +39,7 @@ pytest tests -q
 git clone https://github.com/bassyou04/oulad-at-risk.git && cd oulad-at-risk
 git checkout -b feature/feature-engineering
 # copy the files of this folder into the repo (keep the same paths), then:
-git add src/features.py notebooks/02_feature_engineering.ipynb docs/ tests/ requirements.txt
+git add src/oulad_risk/features.py notebooks/02_feature_engineering.ipynb docs/ tests/ requirements.txt
 git add data/processed/feature_groups_day28.json     # small contract file
 # add the big CSV only if the team agrees (check size / .gitignore):
 # git add data/processed/enrollment_features_day28.csv

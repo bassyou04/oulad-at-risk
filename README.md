@@ -28,45 +28,57 @@ withdraw** from a module of the
 | `04_ensemble_models.ipynb` | Youssef Chaaben | Bagging / Random Forest / Boosting predictions |
 | `05_evaluation.ipynb` | Omnia Gtari | metrics, PR curves, confusion matrices, error analysis |
 
-These are guided templates. Every step is described with `# TODO` comments and
-hints, and you replace each `...` with your code. Run them in order 01 → 05. The files
-passed between notebooks are defined in **`docs/data_contract.md`**. Read it first.
+Run them in order 01 → 05 (or all at once with `python scripts/run_all.py`).
+The files passed between notebooks are defined in **`docs/data_contract.md`**.
 
-`oulad_at_risk.ipynb` + `src/oulad_risk/` hold a complete reference
-implementation of the whole pipeline. Use it to compare results at integration time.
+`oulad_at_risk.ipynb` with `src/oulad_risk/data.py` and `modeling.py` is the **original
+scaffold**. It uses an older feature set and its own split, so its numbers are **not** the project
+results. The official pipeline is 01 → 05 with `src/oulad_risk/features.py`.
 
 ## Repository layout
 
 ```
 ├── data/raw/                 # put the 7 OULAD CSV files here (git-ignored)
+├── data/processed/           # splits.csv + feature_sets.json (committed), tables (regenerated)
 ├── docs/
 │   ├── data_contract.md      # files exchanged between notebooks
 │   ├── join_diagram.md       # tables, keys, aggregation level (Mermaid)
 │   └── feature_dictionary.md # source, calculation, availability per feature
 ├── notebooks/
-│   ├── 01_data_pipeline.ipynb … 05_evaluation.ipynb   # team templates
-│   └── oulad_at_risk.ipynb   # reference end-to-end implementation
-├── results/                  # predictions/, figures/, metrics.csv
-├── report/report_outline.md  # structure of the 3–4 page report
+│   ├── 01_data_pipeline.ipynb … 05_evaluation.ipynb   # official pipeline
+│   └── oulad_at_risk.ipynb   # original scaffold (not the project results)
+├── report/report_draft.md    # 3–4 page report (filled with the real results)
+├── results/                  # predictions/, figures/, metrics.csv, conclusion.txt
+├── scripts/run_all.py        # executes notebooks 01 → 05 end to end
 ├── scripts/make_synthetic_data.py  # fake data for smoke tests
+├── tests/test_features.py    # unit tests of the feature pipeline (pytest)
 └── src/oulad_risk/
-    ├── config.py             # prediction day, alert budget, seeds
-    ├── data.py               # loading, filtering, aggregation, joins
-    └── modeling.py           # splits, model grid, tuning, budget metrics
+    ├── features.py           # OFFICIAL: time-aware table, validation, leakage test, feature dictionary
+    ├── config.py             # (scaffold) prediction day, alert budget, seeds
+    ├── data.py               # (scaffold) older table builder used only by oulad_at_risk.ipynb
+    └── modeling.py           # (scaffold) model grid used only by oulad_at_risk.ipynb
 ```
 
 ## Running it
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 # download OULAD and unzip the CSVs into data/raw/
-jupyter notebook notebooks/oulad_at_risk.ipynb
+pytest tests -q                    # unit tests of the feature pipeline (synthetic data)
+python scripts/run_all.py          # raw CSVs -> table -> 6 models x 2 feature sets -> evaluation (~10 min)
 ```
+
+Every notebook can also be run by hand in Jupyter, in order 01 → 05.
+
+## Main result (test set, top 10 % alert budget)
+
+See `results/conclusion.txt`, `results/metrics.csv` and `results/figures/`.
 
 ## Deliverables checklist
 
-- [x] Reproducible notebook that rebuilds the table from the CSVs
-- [x] Join diagram and feature dictionary
-- [ ] 3–4 page report (see `report/report_outline.md`)
-- [ ] Section 4 of the notebook updated with *your* Data Preprocessing finding
+- [x] Reproducible notebooks that rebuild the table from the CSVs and run the experiments (`scripts/run_all.py`)
+- [x] Join diagram and feature dictionary (`docs/`)
+- [x] Comparison of 6 algorithms × 2 feature sets, PR curves, confusion matrices, error analysis (`results/`)
+- [ ] Data Preprocessing finding: keep only the finding really reported in the earlier project (notebook 05 §1, report §4)
+- [ ] 3–4 page report exported to `report/final_report.pdf` (from `report/report_draft.md`)

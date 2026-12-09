@@ -3,3 +3,6 @@ numpy>=1.24
 scikit-learn>=1.3
 matplotlib>=3.7
 jupyter
+nbclient>=0.7     # scripts/run_all.py (end-to-end reproducibility run)
+pytest>=7         # tests/
+reportlab>=4       # scripts/build_report_pdf.py

@@ -98,6 +98,20 @@ def test_no_future_information_and_scores():
     assert ts.set_index(KEY).loc[(1, "AAA", "2013J")].mean_score_to_date == 75
 
 
+def test_question_mark_is_missing(tmp_path):
+    """OULAD writes missing values as '?': they must become the 'Missing' imd_band category."""
+    from src.oulad_risk.features import CSV_FILES, load_raw
+    raw = make_raw()
+    raw["student_info"].loc[0, "imd_band"] = "?"
+    raw["student_info"].loc[1, "imd_band"] = "20-30%"
+    for name, fname in CSV_FILES.items():
+        raw[name].to_csv(tmp_path / fname, index=False)
+    loaded = load_raw(tmp_path)
+    assert loaded["student_info"]["imd_band"].isna().sum() == 5   # '?' + the 4 empty cells
+    t, _, _ = build_feature_table(loaded, P)
+    assert "?" not in set(t["imd_band"]) and "Missing" in set(t["imd_band"])
+
+
 def test_prediction_point_summary():
     s = prediction_point_summary(make_raw(), days=(14, 28))
     assert list(s.prediction_day) == [14, 28]

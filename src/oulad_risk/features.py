@@ -17,7 +17,7 @@ Typical use
 
 Command line
 ------------
-python -m src.features --raw data/raw --out data/processed --day 28
+python -m src.oulad_risk.features --raw data/raw --out data/processed --day 28
 """
 from __future__ import annotations
 
@@ -60,7 +60,9 @@ def load_raw(raw_dir: str | Path) -> dict[str, pd.DataFrame]:
     missing = [f for f in CSV_FILES.values() if not (raw_dir / f).exists()]
     if missing:
         raise FileNotFoundError(f"Missing files in {raw_dir}: {missing}")
-    raw = {name: pd.read_csv(raw_dir / fname) for name, fname in CSV_FILES.items()}
+    # OULAD writes missing values as "?" (e.g. 1,111 imd_band values). Read them as NaN so
+    # build_profile_features can map them to the explicit "Missing" category.
+    raw = {name: pd.read_csv(raw_dir / fname, na_values=["?"]) for name, fname in CSV_FILES.items()}
 
     numeric_columns = {
         "student_registration": ["date_registration", "date_unregistration"],
