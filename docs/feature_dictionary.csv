@@ -9,7 +9,7 @@ age_band,profile,studentInfo.csv,"As is (0-35, 35-55, 55<=)",At enrollment (befo
 disability,profile,studentInfo.csv,As is (Y/N),At enrollment (before module start),
 num_of_prev_attempts,profile,studentInfo.csv,As is,At enrollment (before module start),
 studied_credits,profile,studentInfo.csv,As is,At enrollment (before module start),
-date_registration,profile,studentRegistration.csv,Day of registration relative to module start (negative = before start),At registration,Team to confirm it belongs to the 'profile-only' baseline (Experiment A).
+date_registration,profile,studentRegistration.csv,Day of registration relative to module start (negative = before start),At registration,"Known at registration, so it is part of the profile-only baseline (Experiment A)."
 total_clicks,activity,studentVle.csv,sum(sum_click) per enrollment,Computed from VLE records with date <= 28,0 if the enrollment has no activity.
 n_vle_records,activity,studentVle.csv,Number of VLE rows per enrollment,Computed from VLE records with date <= 28,
 n_active_days,activity,studentVle.csv,Number of distinct dates with >= 1 click,Computed from VLE records with date <= 28,

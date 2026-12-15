@@ -80,5 +80,6 @@ See `results/conclusion.txt`, `results/metrics.csv` and `results/figures/`.
 - [x] Reproducible notebooks that rebuild the table from the CSVs and run the experiments (`scripts/run_all.py`)
 - [x] Join diagram and feature dictionary (`docs/`)
 - [x] Comparison of 6 algorithms × 2 feature sets, PR curves, confusion matrices, error analysis (`results/`)
-- [ ] Data Preprocessing finding: keep only the finding really reported in the earlier project (notebook 05 §1, report §4)
-- [ ] 3–4 page report exported to `report/final_report.pdf` (from `report/report_draft.md`)
+- [x] Data Preprocessing finding: missing `imd_band` (notebook 05 §1, report §4)
+- [x] 3–4 page report: `report/final_report.pdf` (from `report/report_draft.md`)
+- [x] Join diagram + feature dictionary as one PDF: `docs/join_diagram_and_feature_dictionary.pdf`

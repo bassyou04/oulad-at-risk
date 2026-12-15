@@ -3,7 +3,6 @@
 *Second-year AI Engineering · Team: Youssef BaSSoumi, Ahmed Aziz Hasnaoui, Imen Achour, Youssef Chaaben, Omnia Gtari*
 
 <!-- Editor note (not printed): every number comes from `python scripts/run_all.py` on the original OULAD CSVs.
-Open decision (section 4): keep only the finding our Data Preprocessing project really reported.
 Rebuild the PDF with `python scripts/build_report_pdf.py` (needs results/figures from run_all.py). -->
 
 ---
@@ -61,24 +60,22 @@ Withdrawn is a smaller share than in the full dataset (31.2 % → 18.6 %). The c
 
 ## 4. Link to our Data Preprocessing project
 
-> ⚠️ **TEAM DECISION NEEDED: keep only ONE of the three paragraphs below**, the one our Data Preprocessing
-> project actually reported (the brief forbids inventing a finding). All three were verified on the training data and
-> the numbers are real. Delete the other two, and keep notebook 05 §1 in sync.
+**Finding from our earlier project: `imd_band` has missing values.** In the raw OULAD file the IMD band is sometimes
+unknown (written `?`). We re-checked this on the **training rows only** (22,010 enrollments; the test set is not looked
+at): **819 training enrollments (3.7 %)** have no IMD band. The finding still holds, and missing is not random: these
+enrollments have an at-risk rate of **28.1 %**, against **44.6 %** for the others.
 
-We re-checked the finding on the **training rows only** (22,010 enrollments; the test set is not looked at).
+**Preprocessing decision.** Because "missing" carries information, we neither drop these rows nor impute the most frequent
+band (that would hide the signal and mix these students with a real band). We read `?` as missing and encode it as an
+explicit **`Missing` category**, one-hot encoded like the other bands. This is a constant fill that learns nothing from the
+data, so it cannot leak information between folds. We also checked that the `10-20` band (written without `%` in the
+raw file) is not split into two categories.
 
-- **(a) Missing `imd_band`.** 819 training enrollments (3.7 %) have no IMD band (`?` in the raw file). Their at-risk
-  rate is 28.1 %, against 44.6 % for the others, so "missing" is informative. **Decision:** read `?` as missing and keep it
-  as an explicit `Missing` category (a constant fill, nothing learned from the data, so no leakage). We neither impute the
-  most frequent band nor drop the rows.
-- **(b) No activity means higher risk.** The 709 training enrollments with no VLE click by day 28 have an at-risk rate of
-  **83.1 %**, against 42.7 % for active ones. **Decision:** a missing activity aggregate means *zero activity*, not *unknown*.
-  Counts are filled with 0 (not the median), a `has_vle_activity` flag is added, and these enrollments are kept.
-- **(c) Skewed clicks.** Clicks by day 28 are strongly right-skewed (skewness 3.57; median 224, mean 355, 99th percentile
-  2,030). **Decision:** standardise inside the pipeline for KNN and logistic regression. Tree models need no change.
-
-All imputers, encoders and scalers are inside the scikit-learn `Pipeline`, so they are fitted on each training fold only.
-*(Figure: `results/figures/preprocessing_finding.png`, notebook 05.)*
+**Related check on the training data.** The same reasoning applies to VLE activity: the 709 training enrollments with
+no click by day 28 have an at-risk rate of **83.1 %**, against 42.7 % for active ones. So a missing activity aggregate
+means *zero activity*, not *unknown*: counts are filled with 0 (not the median), a `has_vle_activity` flag is added, and
+these enrollments are kept. All imputers, encoders and scalers sit inside the scikit-learn `Pipeline`, so they are fitted
+on each training fold only.
 
 ## 5. Classification table
 
@@ -152,6 +149,8 @@ six models are within 0.04 AP of each other, and logistic regression is almost a
 clearly better than random (AP ≈ 0.60 vs 0.445), but out of 10 alerts only 7 concern students who really fail or
 withdraw. With activity and submission data it is more than 9 out of 10.
 
+![Figure 4. Test average precision of the six algorithms with profile-only (A) and full (B) features. The gain from B holds for every algorithm.](../results/figures/ap_all_models.png)
+
 ## 8. Error analysis
 
 *(notebook 05, section 5)* For boosting with full features at the 10 % budget:
@@ -188,3 +187,8 @@ algorithm we tested.
 presentations are 2013–2014 data and may not reflect current teaching. The profile features include sensitive attributes
 (disability, IMD band, age), so a deployed system should be checked for unequal alert rates between groups. An alert is
 only useful if a support action follows it.
+
+**Reproducibility and deliverables.** The notebooks `01_data_pipeline` → `05_evaluation` rebuild the classification
+table from the original OULAD CSV files and run every experiment end to end (`python scripts/run_all.py` runs them in
+order, with `random_state = 42` everywhere). The join diagram and the feature dictionary (source, calculation and time of
+availability of every feature) are delivered with this report.
